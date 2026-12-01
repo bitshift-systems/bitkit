@@ -31,7 +31,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.0.0"
+version = "0.1.0"
 rust-version = "1.100"
 edition = "2024"
 license = "Apache-2.0"
@@ -40,10 +40,10 @@ repository = "https://github.com/bitshift-systems/bitkit"
 [workspace.lints]
 
 [workspace.dependencies]
-bitkit-http = { path = "crates/http", version = "0.0.0" }
-bitkit-result = { path = "crates/result", version = "0.0.0" }
-bitkit-result-macros = { path = "macros/result", version = "0.0.0" }
-bitkit-validation = { path = "crates/validation", version = "0.0.0" }
+bitkit-http = { path = "crates/http", version = "0.1.0" }
+bitkit-result = { path = "crates/result", version = "0.1.0" }
+bitkit-result-macros = { path = "macros/result", version = "0.1.0" }
+bitkit-validation = { path = "crates/validation", version = "0.1.0" }
 
 http = "1.6"
 
