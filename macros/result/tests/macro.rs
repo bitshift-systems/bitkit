@@ -12,7 +12,10 @@ fn test_invalid_uuid_error() {
     let uuid = "not-a-uuid".to_string();
     let error = InvalidUuid(uuid.clone());
     assert_eq!(error.code(), "INVALID_UUID_PROVIDED");
-    assert_eq!(error.message(), format!("An invalid UUID was provided: {uuid}"));
+    assert_eq!(
+        error.message(),
+        format!("An invalid UUID was provided: {uuid}")
+    );
     #[cfg(feature = "http")]
     assert_eq!(error.status_code(), bitkit_result::StatusCode::BAD_REQUEST);
 }
@@ -64,12 +67,21 @@ fn test_enum_codes_and_messages() {
 fn test_enum_status_codes() {
     use bitkit_result::StatusCode;
 
-    assert_eq!(UserError::NotFound { id: 1 }.status_code(), StatusCode::NOT_FOUND);
-    assert_eq!(UserError::Banned(String::new(), None).status_code(), StatusCode::FORBIDDEN);
+    assert_eq!(
+        UserError::NotFound { id: 1 }.status_code(),
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        UserError::Banned(String::new(), None).status_code(),
+        StatusCode::FORBIDDEN
+    );
     // falls back to the enum-level default
     assert_eq!(UserError::Teapot.status_code(), StatusCode::BAD_REQUEST);
     // no status anywhere: trait default
-    assert_eq!(NoStatus::Plain.status_code(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(
+        NoStatus::Plain.status_code(),
+        StatusCode::INTERNAL_SERVER_ERROR
+    );
 }
 
 #[test]

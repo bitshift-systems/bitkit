@@ -58,7 +58,12 @@ impl<E: Error> From<E> for Box<dyn Error> {
 
 impl Debug for dyn Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Error {{ code: {}, message: {} }}", self.code(), self.message())
+        write!(
+            f,
+            "Error {{ code: {}, message: {} }}",
+            self.code(),
+            self.message()
+        )
     }
 }
 

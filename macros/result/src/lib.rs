@@ -50,20 +50,28 @@ pub fn error(attr: TokenStream, item: TokenStream) -> TokenStream {
     let parser = syn::meta::parser(|meta| args.parse(meta));
     parse_macro_input!(attr with parser);
     let input = parse_macro_input!(item as DeriveInput);
-    expand(args, input).unwrap_or_else(syn::Error::into_compile_error).into()
+    expand(args, input)
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
 }
 
 fn expand(mut args: Args, mut input: DeriveInput) -> syn::Result<TokenStream2> {
-    let result_crate = args.result_crate.take().map(|p| quote!(#p)).unwrap_or_else(crate_path);
+    let result_crate = args
+        .result_crate
+        .take()
+        .map(|p| quote!(#p))
+        .unwrap_or_else(crate_path);
     let arms = arms(args, &mut input)?;
 
     let ident = &input.ident;
     let (ig, tg, wc) = input.generics.split_for_impl();
 
-    let display = arms.iter().map(|Arm { path, pat, fmt, .. }| {
-        quote!(#path #pat => ::core::write!(__formatter, #fmt))
-    });
-    let code = arms.iter().map(|Arm { path, code, .. }| quote!(#path { .. } => #code));
+    let display = arms
+        .iter()
+        .map(|Arm { path, pat, fmt, .. }| quote!(#path #pat => ::core::write!(__formatter, #fmt)));
+    let code = arms
+        .iter()
+        .map(|Arm { path, code, .. }| quote!(#path { .. } => #code));
     let status = status_fn(&result_crate, &arms)?;
 
     Ok(quote! {
@@ -99,15 +107,18 @@ fn arms(args: Args, input: &mut DeriveInput) -> syn::Result<Vec<Arm>> {
 
     match &mut input.data {
         Data::Struct(data) => {
-            let msg = args.message.ok_or_else(|| {
-                syn::Error::new(Span::call_site(), "missing `message`")
-            })?;
+            let msg = args
+                .message
+                .ok_or_else(|| syn::Error::new(Span::call_site(), "missing `message`"))?;
             let (pat, fmt) = bind_fields(&data.fields, &msg);
             Ok(vec![Arm {
                 path: quote!(Self),
                 pat,
                 fmt,
-                code: args.code.map(|c| c.value()).unwrap_or_else(|| default_code(ident)),
+                code: args
+                    .code
+                    .map(|c| c.value())
+                    .unwrap_or_else(|| default_code(ident)),
                 status_code: args.status_code,
             }])
         }
@@ -145,9 +156,9 @@ fn arms(args: Args, input: &mut DeriveInput) -> syn::Result<Vec<Arm>> {
                             "`result_crate` goes on the enum, not its variants",
                         ));
                     }
-                    let msg = va.message.ok_or_else(|| {
-                        syn::Error::new_spanned(attr, "missing `message`")
-                    })?;
+                    let msg = va
+                        .message
+                        .ok_or_else(|| syn::Error::new_spanned(attr, "missing `message`"))?;
 
                     // strip it, or rustc tries to resolve `#[error]` on the variant
                     variant.attrs.retain(|a| !a.path().is_ident("error"));
@@ -158,10 +169,9 @@ fn arms(args: Args, input: &mut DeriveInput) -> syn::Result<Vec<Arm>> {
                         path: quote!(Self::#v),
                         pat,
                         fmt,
-                        code: va
-                            .code
-                            .map(|c| c.value())
-                            .unwrap_or_else(|| format!("{prefix}_{}", screaming_snake(&v.to_string()))),
+                        code: va.code.map(|c| c.value()).unwrap_or_else(|| {
+                            format!("{prefix}_{}", screaming_snake(&v.to_string()))
+                        }),
                         // the enum-level `status_code` is the default for every variant
                         status_code: va.status_code.or_else(|| args.status_code.clone()),
                     })
@@ -185,7 +195,10 @@ fn bind_fields(fields: &Fields, msg: &LitStr) -> (TokenStream2, LitStr) {
         }
         Fields::Unnamed(f) => {
             let names = (0..f.unnamed.len()).map(|i| format_ident!("__{i}"));
-            (quote!(( #(#names),* )), LitStr::new(&rewrite_positional(&msg.value()), msg.span()))
+            (
+                quote!(( #(#names),* )),
+                LitStr::new(&rewrite_positional(&msg.value()), msg.span()),
+            )
         }
         Fields::Unit => (quote!(), msg.clone()),
     }
@@ -213,10 +226,16 @@ fn status_fn(krate: &TokenStream2, arms: &[Arm]) -> syn::Result<TokenStream2> {
         return Ok(quote!());
     }
 
-    let arms = arms.iter().map(|Arm { path, status_code, .. }| {
-        let status = status_code.clone().unwrap_or_else(|| format_ident!("INTERNAL_SERVER_ERROR"));
-        quote!(#path { .. } => #krate::StatusCode::#status)
-    });
+    let arms = arms.iter().map(
+        |Arm {
+             path, status_code, ..
+         }| {
+            let status = status_code
+                .clone()
+                .unwrap_or_else(|| format_ident!("INTERNAL_SERVER_ERROR"));
+            quote!(#path { .. } => #krate::StatusCode::#status)
+        },
+    );
 
     Ok(quote! {
         fn status_code(&self) -> #krate::StatusCode {
@@ -231,17 +250,26 @@ fn status_fn(krate: &TokenStream2, arms: &[Arm]) -> syn::Result<TokenStream2> {
 fn status_fn(_krate: &TokenStream2, arms: &[Arm]) -> syn::Result<TokenStream2> {
     match arms.iter().find_map(|a| a.status_code.as_ref()) {
         None => Ok(quote!()),
-        Some(s) => Err(syn::Error::new_spanned(s, "`status_code` needs bitkit-result's `http` feature")),
+        Some(s) => Err(syn::Error::new_spanned(
+            s,
+            "`status_code` needs bitkit-result's `http` feature",
+        )),
     }
 }
 
 /// works whether the user depends on `bitkit` or `bitkit-result` directly
 fn crate_path() -> TokenStream2 {
-    use proc_macro_crate::{crate_name, FoundCrate::*};
+    use proc_macro_crate::{FoundCrate::*, crate_name};
     match (crate_name("bitkit-result"), crate_name("bitkit")) {
         (Ok(Itself), _) => quote!(::bitkit_result),
-        (Ok(Name(n)), _) => { let n = format_ident!("{n}"); quote!(::#n) }
-        (_, Ok(Name(n))) => { let n = format_ident!("{n}"); quote!(::#n::result) }
+        (Ok(Name(n)), _) => {
+            let n = format_ident!("{n}");
+            quote!(::#n)
+        }
+        (_, Ok(Name(n))) => {
+            let n = format_ident!("{n}");
+            quote!(::#n::result)
+        }
         _ => quote!(::bitkit::result),
     }
 }
@@ -255,7 +283,9 @@ fn default_code(ident: &Ident) -> String {
 fn screaming_snake(name: &str) -> String {
     let mut out = String::new();
     for (i, c) in name.chars().enumerate() {
-        if c.is_uppercase() && i > 0 { out.push('_') }
+        if c.is_uppercase() && i > 0 {
+            out.push('_')
+        }
         out.push(c.to_ascii_uppercase());
     }
     out
