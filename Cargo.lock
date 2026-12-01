@@ -10,7 +10,7 @@ checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
 name = "bitkit"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bitkit-http",
  "bitkit-result",
@@ -19,11 +19,11 @@ dependencies = [
 
 [[package]]
 name = "bitkit-http"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "bitkit-result"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bitkit-result-macros",
  "http",
@@ -31,7 +31,7 @@ dependencies = [
 
 [[package]]
 name = "bitkit-result-macros"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bitkit-result",
  "proc-macro-crate",
@@ -42,7 +42,7 @@ dependencies = [
 
 [[package]]
 name = "bitkit-validation"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bitkit-result",
  "tokio",
