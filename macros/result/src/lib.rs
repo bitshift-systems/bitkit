@@ -81,15 +81,18 @@ fn expand(mut args: Args, mut input: DeriveInput) -> syn::Result<TokenStream2> {
         .iter()
         .map(|Arm { path, code, .. }| quote!(#path { .. } => #code));
     let status = status_fn(&result_crate, &arms)?;
-    let from = arms.iter().filter_map(|a| a.from.as_ref()).map(|FromImpl { ty, ctor }| {
-        quote! {
-            impl #ig ::core::convert::From<#ty> for #ident #tg #wc {
-                fn from(value: #ty) -> Self {
-                    #ctor
+    let from = arms
+        .iter()
+        .filter_map(|a| a.from.as_ref())
+        .map(|FromImpl { ty, ctor }| {
+            quote! {
+                impl #ig ::core::convert::From<#ty> for #ident #tg #wc {
+                    fn from(value: #ty) -> Self {
+                        #ctor
+                    }
                 }
             }
-        }
-    });
+        });
 
     Ok(quote! {
         #input
@@ -237,7 +240,10 @@ fn take_from(fields: &mut Fields, path: &TokenStream2) -> syn::Result<Option<Fro
             Some(name) => quote!(#path { #name: value }),
             None => quote!(#path(value)),
         };
-        found = Some(FromImpl { ty: field.ty.clone(), ctor });
+        found = Some(FromImpl {
+            ty: field.ty.clone(),
+            ctor,
+        });
     }
 
     Ok(found)
