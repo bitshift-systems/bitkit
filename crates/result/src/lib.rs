@@ -1,4 +1,8 @@
+#![doc = include_str!("../README.md")]
+
 use std::fmt::{Debug, Display};
+
+pub use bitkit_result_macros::error;
 
 #[cfg(feature = "http")]
 pub use http::StatusCode;
@@ -10,17 +14,20 @@ pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
 /// An error trait that can be implemented by any type that represents an error.
 ///
 /// ```rust
-/// use bitkit::result::{Error, StatusCode};
+/// use bitkit_result::Error;
+/// # #[cfg(feature = "http")]
+/// # use bitkit_result::StatusCode;
 ///
 /// struct InvalidUuid;
 ///
 /// impl Error for InvalidUuid {
-///     fn code(&self) -> &str {
+///     fn code(&self) -> &'static str {
 ///         "INVALID_UUID_PROVIDED"
 ///     }
 ///
+/// # #[cfg(feature = "http")]
 ///     fn status_code(&self) -> StatusCode {
-///         SatusCode::BAD_REQUEST
+///         StatusCode::BAD_REQUEST
 ///     }
 ///
 ///     fn message(&self) -> String {
@@ -28,16 +35,25 @@ pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
 ///     }
 /// }
 /// ```
-pub trait Error {
+pub trait Error: Send + Sync + 'static {
     /// A machine-readable error code that can be used to identify the error.
     fn code(&self) -> &'static str;
 
     /// A human-readable error message that can be displayed to the user.
     fn message(&self) -> String;
 
-    /// The HTTP status code that should be returned for this error.
     #[cfg(feature = "http")]
-    fn status_code(&self) -> http::StatusCode;
+    /// The HTTP status code that should be returned for this error. Defaults
+    /// to `INTERNAL_SERVER_ERROR` (500) if not implemented.
+    fn status_code(&self) -> StatusCode {
+        StatusCode::INTERNAL_SERVER_ERROR
+    }
+}
+
+impl<E: Error> From<E> for Box<dyn Error> {
+    fn from(error: E) -> Self {
+        Box::new(error)
+    }
 }
 
 impl Debug for dyn Error {

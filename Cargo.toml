@@ -27,6 +27,7 @@ workspace = true
 resolver = "3"
 members = [
   "crates/*",
+  "macros/*",
 ]
 
 [workspace.package]
@@ -41,6 +42,13 @@ repository = "https://github.com/bitshift-systems/bitkit"
 [workspace.dependencies]
 bitkit-http = { path = "crates/http" }
 bitkit-result = { path = "crates/result" }
+bitkit-result-macros = { path = "macros/result" }
 bitkit-validation = { path = "crates/validation" }
 
 http = "1.6"
+
+# macros
+proc-macro2 = "1.0"
+proc-macro-crate = "3.5"
+quote = "1.0"
+syn = "3.0"

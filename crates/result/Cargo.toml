@@ -7,11 +7,13 @@ license.workspace = true
 repository.workspace = true
 
 [features]
-default = []
-http = ["dep:http"]
+default = ["macros"]
+http = ["dep:http", "bitkit-result-macros/http"]
+macros = ["dep:bitkit-result-macros"]
 
 [dependencies]
 http = { workspace = true, optional = true }
+bitkit-result-macros = { workspace = true, optional = true }
 
 [lints]
 workspace = true

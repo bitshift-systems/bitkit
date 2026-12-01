@@ -1,0 +1,26 @@
+[package]
+name = "bitkit-result-macros"
+version.workspace = true
+rust-version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+proc-macro = true
+
+[features]
+default = []
+http = []
+
+[dependencies]
+proc-macro2.workspace = true
+proc-macro-crate.workspace = true
+quote.workspace = true
+syn.workspace = true
+
+[dev-dependencies]
+bitkit-result = { workspace = true, features = ["http"] }
+
+[lints]
+workspace = true
