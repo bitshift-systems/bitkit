@@ -1,7 +1,7 @@
 use proc_macro::TokenStream;
 use proc_macro2::{Span, TokenStream as TokenStream2};
 use quote::{format_ident, quote};
-use syn::{Data, DeriveInput, Fields, Ident, LitStr, Path, parse_macro_input};
+use syn::{Data, DataStruct, DeriveInput, Fields, Ident, LitStr, Path, parse_macro_input};
 
 #[derive(Default)]
 struct Args {
@@ -73,7 +73,7 @@ fn expand(args: Args, input: DeriveInput) -> syn::Result<TokenStream2> {
                 #code
             }
 
-            fn message(&self) -> String {
+            fn message(&self) -> ::std::string::String {
                 std::string::ToString::to_string(self)
             }
 
