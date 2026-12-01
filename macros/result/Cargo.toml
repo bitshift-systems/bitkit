@@ -1,5 +1,6 @@
 [package]
 name = "bitkit-result-macros"
+description = "Procedural macros for bitkit-result."
 version.workspace = true
 rust-version.workspace = true
 edition.workspace = true
@@ -20,7 +21,9 @@ quote.workspace = true
 syn.workspace = true
 
 [dev-dependencies]
-bitkit-result = { workspace = true, features = ["http"] }
+# path-only (no version) so cargo strips it on publish; a versioned dev-dep
+# here would be a publish cycle with bitkit-result
+bitkit-result = { path = "../../crates/result", features = ["http"] }
 
 [lints]
 workspace = true

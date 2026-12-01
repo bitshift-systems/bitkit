@@ -1,0 +1,69 @@
+---
+name: Release
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish crates
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - name: Checkout release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+
+      - name: Setup Repo
+        uses: bitshift-systems/.github/actions/setup-repo@a0aab65f0651370a9be252117577556a9ee67bab # setup-repo-v2.2.1
+        with:
+          install-args: rust
+          cache-key: rust-release
+
+      - name: Select released crates
+        id: packages
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^(.+)-([0-9]+\.[0-9]+\.[0-9]+.*)$ ]]
+          component="${BASH_REMATCH[1]}"
+          version="${BASH_REMATCH[2]}"
+          path=$(jq -er --arg component "$component" '
+            .packages | to_entries | map(select(.value.component == $component))
+            | if length == 1 then .[0].key else error("Unknown component") end
+          ' release-please-config.json)
+          packages=$(cargo metadata --no-deps --format-version 1 --locked | jq -ec \
+            --arg path "$path" --arg version "$version" '
+            .workspace_root as $root
+            | [.packages[] | select(.publish != [])
+               | select(.manifest_path | startswith($root + "/" + $path + "/"))]
+            | if length > 0 and all(.version == $version) then map(.name)
+              else error("No crates found or release versions do not match") end
+          ')
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        run: |
+          mapfile -t packages < <(jq -r '.[]' <<< "$PACKAGES")
+          cargo publish "${packages[@]/#/--package=}" --all-features --locked --registry crates-io
+        env:
+          PACKAGES: ${{ steps.packages.outputs.packages }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

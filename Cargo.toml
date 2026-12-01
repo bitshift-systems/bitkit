@@ -40,10 +40,10 @@ repository = "https://github.com/bitshift-systems/bitkit"
 [workspace.lints]
 
 [workspace.dependencies]
-bitkit-http = { path = "crates/http" }
-bitkit-result = { path = "crates/result" }
-bitkit-result-macros = { path = "macros/result" }
-bitkit-validation = { path = "crates/validation" }
+bitkit-http = { path = "crates/http", version = "0.0.0" }
+bitkit-result = { path = "crates/result", version = "0.0.0" }
+bitkit-result-macros = { path = "macros/result", version = "0.0.0" }
+bitkit-validation = { path = "crates/validation", version = "0.0.0" }
 
 http = "1.6"
 

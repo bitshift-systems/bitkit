@@ -1,5 +1,6 @@
 [package]
 name = "bitkit-validation"
+description = "A struct validation system with HTTP support."
 version.workspace = true
 rust-version.workspace = true
 edition.workspace = true

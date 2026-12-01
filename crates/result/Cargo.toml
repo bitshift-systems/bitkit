@@ -1,5 +1,6 @@
 [package]
 name = "bitkit-result"
+description = "A serializable error handling framework."
 version.workspace = true
 rust-version.workspace = true
 edition.workspace = true
