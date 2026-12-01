@@ -1,0 +1,17 @@
+[package]
+name = "bitkit-result"
+version.workspace = true
+rust-version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+http = ["dep:http"]
+
+[dependencies]
+http = { workspace = true, optional = true }
+
+[lints]
+workspace = true

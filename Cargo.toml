@@ -1,0 +1,46 @@
+[package]
+name = "bitkit"
+description = "A collection of libraries for building Rust applications."
+version.workspace = true
+rust-version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+exclude = ["/macros", "/crates", "/docs", "/.config", "/.cargo", "/.github"]
+
+[features]
+default = ["http", "result", "validation"]
+http = ["dep:bitkit-http", "result", "bitkit-result/http"]
+result = ["dep:bitkit-result"]
+validation = ["dep:bitkit-validation"]
+
+[dependencies]
+bitkit-http = { workspace = true, optional = true }
+bitkit-result = { workspace = true, optional = true }
+bitkit-validation = { workspace = true, optional = true }
+
+[lints]
+workspace = true
+
+[workspace]
+resolver = "3"
+members = [
+  "crates/*",
+]
+
+[workspace.package]
+version = "0.0.0"
+rust-version = "1.100"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/bitshift-systems/bitkit"
+
+[workspace.lints]
+
+[workspace.dependencies]
+bitkit-http = { path = "crates/http" }
+bitkit-result = { path = "crates/result" }
+bitkit-validation = { path = "crates/validation" }
+
+http = "1.6"
