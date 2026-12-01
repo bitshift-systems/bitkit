@@ -91,3 +91,44 @@ fn test_enum_question_mark() {
     }
     assert_eq!(f().unwrap_err().code(), "USER_TEAPOT");
 }
+
+#[error(message = "io failed: {0}")]
+#[derive(Debug)]
+struct IoError(#[from] std::io::Error);
+
+#[error]
+#[derive(Debug)]
+enum ConfigError {
+    #[error(message = "couldn't read config: {0}")]
+    Io(#[from] std::io::Error),
+    #[error(message = "bad port: {source}")]
+    Port {
+        #[from]
+        source: std::num::ParseIntError,
+    },
+    #[error(message = "missing key {0}")]
+    Missing(String),
+}
+
+#[test]
+fn test_from_struct() {
+    let err: IoError = std::io::Error::other("disk on fire").into();
+    assert_eq!(err.code(), "IO");
+    assert_eq!(err.message(), "io failed: disk on fire");
+}
+
+#[test]
+fn test_from_enum_with_question_mark() {
+    fn port(s: &str) -> Result<u16, ConfigError> {
+        Ok(s.parse()?)
+    }
+    fn read() -> Result<(), ConfigError> {
+        Err(std::io::Error::other("nope"))?
+    }
+
+    let err = port("eleventy").unwrap_err();
+    assert_eq!(err.code(), "CONFIG_PORT");
+    assert!(err.message().starts_with("bad port: "));
+    assert_eq!(read().unwrap_err().message(), "couldn't read config: nope");
+    assert_eq!(ConfigError::Missing("db".into()).code(), "CONFIG_MISSING");
+}

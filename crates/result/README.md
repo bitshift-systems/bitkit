@@ -29,6 +29,32 @@ pub enum UserError {
 }
 ```
 
+## Wrapping other errors
+
+Mark a field with `#[from]` to generate a `From` impl for it, so `?` converts
+the wrapped error for you. The marked field must be the only field in its
+struct or variant.
+
+```rust
+#[bitkit_result::error]
+pub enum ConfigError {
+    #[error(message = "Couldn't read config: {0}")]
+    Io(#[from] std::io::Error),
+    #[error(message = "Invalid port: {source}")]
+    Port {
+        #[from]
+        source: std::num::ParseIntError,
+    },
+}
+
+fn parse_port(s: &str) -> Result<u16, ConfigError> {
+    Ok(s.parse()?)
+}
+```
+
+`?` only converts once, so in a function returning `bitkit_result::Result<T>`,
+convert to your error type first: `.map_err(ConfigError::from)?`.
+
 ## HTTP support
 
 The crate has support for HTTP status codes & metadata, too, if you enable the

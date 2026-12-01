@@ -1,7 +1,7 @@
 use proc_macro::TokenStream;
 use proc_macro2::{Span, TokenStream as TokenStream2};
 use quote::{format_ident, quote};
-use syn::{Data, DeriveInput, Fields, Ident, LitStr, Path, parse_macro_input};
+use syn::{Data, DeriveInput, Fields, Ident, LitStr, Path, Type, parse_macro_input};
 
 #[derive(Default)]
 struct Args {
@@ -42,6 +42,14 @@ struct Arm {
     fmt: LitStr,
     code: String,
     status_code: Option<Ident>,
+    /// Set by `#[from]` on the arm's only field.
+    from: Option<FromImpl>,
+}
+
+/// A `From<ty>` impl for one arm: `fn from(value: ty) -> Self { #ctor }`.
+struct FromImpl {
+    ty: Type,
+    ctor: TokenStream2,
 }
 
 #[proc_macro_attribute]
@@ -73,6 +81,15 @@ fn expand(mut args: Args, mut input: DeriveInput) -> syn::Result<TokenStream2> {
         .iter()
         .map(|Arm { path, code, .. }| quote!(#path { .. } => #code));
     let status = status_fn(&result_crate, &arms)?;
+    let from = arms.iter().filter_map(|a| a.from.as_ref()).map(|FromImpl { ty, ctor }| {
+        quote! {
+            impl #ig ::core::convert::From<#ty> for #ident #tg #wc {
+                fn from(value: #ty) -> Self {
+                    #ctor
+                }
+            }
+        }
+    });
 
     Ok(quote! {
         #input
@@ -99,6 +116,8 @@ fn expand(mut args: Args, mut input: DeriveInput) -> syn::Result<TokenStream2> {
 
             #status
         }
+
+        #(#from)*
     })
 }
 
@@ -110,9 +129,12 @@ fn arms(args: Args, input: &mut DeriveInput) -> syn::Result<Vec<Arm>> {
             let msg = args
                 .message
                 .ok_or_else(|| syn::Error::new(Span::call_site(), "missing `message`"))?;
+            let path = quote!(Self);
+            let from = take_from(&mut data.fields, &path)?;
             let (pat, fmt) = bind_fields(&data.fields, &msg);
             Ok(vec![Arm {
-                path: quote!(Self),
+                from,
+                path,
                 pat,
                 fmt,
                 code: args
@@ -163,10 +185,13 @@ fn arms(args: Args, input: &mut DeriveInput) -> syn::Result<Vec<Arm>> {
                     // strip it, or rustc tries to resolve `#[error]` on the variant
                     variant.attrs.retain(|a| !a.path().is_ident("error"));
 
-                    let (pat, fmt) = bind_fields(&variant.fields, &msg);
                     let v = &variant.ident;
+                    let path = quote!(Self::#v);
+                    let from = take_from(&mut variant.fields, &path)?;
+                    let (pat, fmt) = bind_fields(&variant.fields, &msg);
                     Ok(Arm {
-                        path: quote!(Self::#v),
+                        from,
+                        path,
                         pat,
                         fmt,
                         code: va.code.map(|c| c.value()).unwrap_or_else(|| {
@@ -183,6 +208,39 @@ fn arms(args: Args, input: &mut DeriveInput) -> syn::Result<Vec<Arm>> {
             "`error` macro can't be applied to unions",
         )),
     }
+}
+
+/// Finds and strips `#[from]`. The marked field must be the only one, since
+/// `From` has nothing to fill any other fields with.
+fn take_from(fields: &mut Fields, path: &TokenStream2) -> syn::Result<Option<FromImpl>> {
+    let field_count = fields.len();
+    let mut found = None;
+
+    for field in fields.iter_mut() {
+        let Some(idx) = field.attrs.iter().position(|a| a.path().is_ident("from")) else {
+            continue;
+        };
+        let attr = field.attrs.remove(idx);
+        attr.meta.require_path_only()?;
+
+        if field.attrs.iter().any(|a| a.path().is_ident("from")) {
+            return Err(syn::Error::new_spanned(attr, "duplicate `#[from]`"));
+        }
+        if field_count != 1 {
+            return Err(syn::Error::new_spanned(
+                attr,
+                "`#[from]` only works when it's the only field",
+            ));
+        }
+
+        let ctor = match &field.ident {
+            Some(name) => quote!(#path { #name: value }),
+            None => quote!(#path(value)),
+        };
+        found = Some(FromImpl { ty: field.ty.clone(), ctor });
+    }
+
+    Ok(found)
 }
 
 /// destructures self so the format string can capture fields inline.
