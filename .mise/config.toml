@@ -1,7 +1,7 @@
 [tools]
 rust = "1.100.1"
 "aqua:nextest-rs/nextest/cargo-nextest" = "0.9.152"
-jactionlint = { version = "2.7.0", workflow = "release.yaml" }
+jactionlint = { version = "v2.7.1", workflow = "release.yaml" }
 shellcheck = "0.12.0"
 
 [env]
