@@ -1,0 +1,55 @@
+# Changelog
+
+## 0.1.0 (2026-12-18)
+
+
+### Features
+
+* init tiny repo ([@hbjydev](https://github.com/hbjydev)) ([87f5541](https://github.com/bitshift-systems/bitkit/commit/87f55418d32176cc327398480eefb8982ac99a47))
+* result crate with struct errors ([@hbjydev](https://github.com/hbjydev)) ([b2033f3](https://github.com/bitshift-systems/bitkit/commit/b2033f39ecb024ee7a62d21e85ac206e3f3dd6d0))
+* **result:** add #[from] attribute macro ([@hbjydev](https://github.com/hbjydev)) ([78368e1](https://github.com/bitshift-systems/bitkit/commit/78368e17e70bd796c50ae2b9d5a13871ccf56ee6))
+* **validation:** start working on validation crate ([@hbjydev](https://github.com/hbjydev)) ([95d8ae7](https://github.com/bitshift-systems/bitkit/commit/95d8ae708a9a0055a66295a47484fd915fb903c3))
+
+
+### Bug Fixes
+
+* **result-macros:** fully qualified type for string ([@hbjydev](https://github.com/hbjydev)) ([0a24b8f](https://github.com/bitshift-systems/bitkit/commit/0a24b8fdd9436491ea224abc4589b679bb879b15))
+* **rust:** update crate tokio (1.54.1 → 1.54.2) ([#8](https://github.com/bitshift-systems/bitkit/issues/8)) ([@renovate](https://github.com/renovate)[bot]) ([c7f1a37](https://github.com/bitshift-systems/bitkit/commit/c7f1a375f94560b60b7cf5599b5284404acdf62f))
+
+
+### Code Refactoring
+
+* **result:** add enum support to result macros ([@hbjydev](https://github.com/hbjydev)) ([d4f3b47](https://github.com/bitshift-systems/bitkit/commit/d4f3b47a3149a3a338e368fedbfa001ecad90a40))
+
+
+### Documentation
+
+* add apl2 license ([@hbjydev](https://github.com/hbjydev)) ([7a5a238](https://github.com/bitshift-systems/bitkit/commit/7a5a238e7a4fc1b5b12391478efd7c22f29c29f3))
+* codeowners for repo ([@hbjydev](https://github.com/hbjydev)) ([0157796](https://github.com/bitshift-systems/bitkit/commit/0157796bf5c8e0fe82040d06779373c08a6ece3e))
+* readme ([@hbjydev](https://github.com/hbjydev)) ([fb670af](https://github.com/bitshift-systems/bitkit/commit/fb670af393b40283d77fa9f1c4c85e58f6a9a1f9))
+
+
+### Build System
+
+* **renovate:** add renovate config to repo ([@hbjydev](https://github.com/hbjydev)) ([d52b9a1](https://github.com/bitshift-systems/bitkit/commit/d52b9a187d794eb8da3fb3d51f7477c8ea0b802e))
+
+
+### Continuous Integration
+
+* add missing mise config ([@hbjydev](https://github.com/hbjydev)) ([e6fde84](https://github.com/bitshift-systems/bitkit/commit/e6fde849087576323e76dc1bb88fc4b78f984964))
+* add missing nextest ci profile ([@hbjydev](https://github.com/hbjydev)) ([38dc6a6](https://github.com/bitshift-systems/bitkit/commit/38dc6a6bed111801c2136f6f2c58a2a1d65e6d7a))
+* disable task tool autoinstalls ([@hbjydev](https://github.com/hbjydev)) ([325ea51](https://github.com/bitshift-systems/bitkit/commit/325ea51ae8808c62d41feb7185cce90b399f7cb7))
+* **releng:** release-please and crate publishing setup ([@hbjydev](https://github.com/hbjydev)) ([efb869c](https://github.com/bitshift-systems/bitkit/commit/efb869c6387a8ee0258800fe204432ffc2c2c611))
+* set up a ci workflow for repo changes ([@hbjydev](https://github.com/hbjydev)) ([f8d9b4e](https://github.com/bitshift-systems/bitkit/commit/f8d9b4eefd0d7734051d8acb9130aaf0572ac693))
+
+
+### Miscellaneous Chores
+
+* **fmt:** format codebase with mise run fmt ([@hbjydev](https://github.com/hbjydev)) ([5117171](https://github.com/bitshift-systems/bitkit/commit/5117171424b3fcdd4434573e18f1b42b7d35dfac))
+* **fmt:** format result macros code ([@hbjydev](https://github.com/hbjydev)) ([c09e96e](https://github.com/bitshift-systems/bitkit/commit/c09e96ea7e3eb12cc048cc2439949fa0f258f54c))
+* **github-action:** update action googleapis/release-please-action (v5.0.0 → v5.0.1) ([#5](https://github.com/bitshift-systems/bitkit/issues/5)) ([@renovate](https://github.com/renovate)[bot]) ([ee021ad](https://github.com/bitshift-systems/bitkit/commit/ee021ada2089a646b98cff67c4a01947fc9b9646))
+* **github-action:** update action googleapis/release-please-action (v5.0.1 → v5.0.2) ([#6](https://github.com/bitshift-systems/bitkit/issues/6)) ([@renovate](https://github.com/renovate)[bot]) ([76af07b](https://github.com/bitshift-systems/bitkit/commit/76af07bf88701c560a6e29fa84b2072b1c14cf7b))
+* **github-action:** update action googleapis/release-please-action (v5.0.2 → v5.0.3) ([#10](https://github.com/bitshift-systems/bitkit/issues/10)) ([@renovate](https://github.com/renovate)[bot]) ([0555135](https://github.com/bitshift-systems/bitkit/commit/0555135a56e6d820e3895fd7610ea2a2f9e6f845))
+* **mise:** update tool jactionlint (2.7.0 → v2.7.1) ([#7](https://github.com/bitshift-systems/bitkit/issues/7)) ([@renovate](https://github.com/renovate)[bot]) ([f72f1e7](https://github.com/bitshift-systems/bitkit/commit/f72f1e7cea7fff08552d47235101f2e56609aad7))
+* **mise:** update tool jactionlint (2.7.1 → v2.7.2) ([#9](https://github.com/bitshift-systems/bitkit/issues/9)) ([@renovate](https://github.com/renovate)[bot]) ([57684f8](https://github.com/bitshift-systems/bitkit/commit/57684f8b39f58d28b974ed454e58eb79a7d88577))
+* **mise:** update tool shellcheck (0.11.0 → 0.12.0) ([#4](https://github.com/bitshift-systems/bitkit/issues/4)) ([@renovate](https://github.com/renovate)[bot]) ([5c727d6](https://github.com/bitshift-systems/bitkit/commit/5c727d6825a19ad83fedc98c82bf10ea15f9b644))
