@@ -11,7 +11,7 @@ exclude = ["/macros", "/crates", "/docs", "/.config", "/.cargo", "/.github"]
 
 [features]
 default = ["http", "result", "validation"]
-http = ["dep:bitkit-http", "result", "bitkit-result/http"]
+http = ["dep:bitkit-http", "result", "bitkit-result/http", "bitkit-validation?/http"]
 result = ["dep:bitkit-result"]
 validation = ["dep:bitkit-validation"]
 
@@ -45,7 +45,10 @@ bitkit-result = { path = "crates/result", version = "0.0.0" }
 bitkit-result-macros = { path = "macros/result", version = "0.0.0" }
 bitkit-validation = { path = "crates/validation", version = "0.0.0" }
 
+axum = { version = "0.8", default-features = false, features = ["json"] }
 http = "1.6"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
 
 tokio = { version = "1.54", features = ["full"] }
 

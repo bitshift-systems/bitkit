@@ -86,3 +86,51 @@ pub enum UserError {
     UsernameTooLong,
 }
 ```
+
+### Problem Details (RFC 9457)
+
+With the `http` feature, `Error::problem()` produces a serializable
+[RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) problem details object.
+
+The `type` URI defaults to `https://bitshift.systems/problems/<error-code>`,
+with SCREAMING_SNAKE_CASE codes converted to kebab-case. Set the application's
+own domain once, at startup, before generating any problem types:
+
+```rust
+# #[cfg(feature = "http")]
+# fn main() {
+bitkit_result::domain!("api.example.com").unwrap();
+# }
+# #[cfg(not(feature = "http"))]
+# fn main() {}
+```
+
+The same macro is available as `bitkit::result::domain!` through the façade.
+Configuration is process-wide; once a domain is selected (including the default
+on first use), attempts to change it fail. Keep the chosen domain and error
+codes stable as they identify problem types for API consumers.
+
+```rust
+# #[cfg(feature = "http")]
+# {
+use bitkit_result::{Error, error};
+
+#[error(
+    message = "No user with ID {0}",
+    title = "User not found",
+    status_code = NOT_FOUND,
+)]
+struct UserMissing(u64);
+
+let problem = UserMissing(42).problem();
+assert_eq!(problem.type_uri, "https://bitshift.systems/problems/user-missing");
+assert_eq!(problem.title, "User not found");
+# }
+```
+
+The title defaults to the HTTP reason phrase and can be overridden on a struct
+or enum variant using `title`. Server errors default to `about:blank` without
+internal messages. An error can override `problem()` to describe a specific
+public problem and attach extension members. Serve the serialized object as
+`application/problem+json`, with the same status in the HTTP response;
+`bitkit-http::ApiError` does this for Axum.

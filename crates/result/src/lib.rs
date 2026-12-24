@@ -2,10 +2,19 @@
 
 use std::fmt::{Debug, Display};
 
+#[cfg(feature = "macros")]
 pub use bitkit_result_macros::error;
 
 #[cfg(feature = "http")]
 pub use http::StatusCode;
+
+#[cfg(feature = "http")]
+mod problem;
+#[cfg(feature = "http")]
+pub use problem::{
+    ProblemDetails, ProblemDomainError, ProblemExtensionError, problem_domain, problem_type,
+    set_problem_domain,
+};
 
 /// A Result type that can be used to represent the result of an operation that
 /// may fail.
@@ -47,6 +56,25 @@ pub trait Error: Send + Sync + 'static {
     /// to `INTERNAL_SERVER_ERROR` (500) if not implemented.
     fn status_code(&self) -> StatusCode {
         StatusCode::INTERNAL_SERVER_ERROR
+    }
+
+    /// The stable, human-readable title of this HTTP problem.
+    #[cfg(feature = "http")]
+    fn problem_title(&self) -> &'static str {
+        self.status_code()
+            .canonical_reason()
+            .unwrap_or("HTTP error")
+    }
+
+    /// The public HTTP representation. The default conceals internal server errors.
+    #[cfg(feature = "http")]
+    fn problem(&self) -> ProblemDetails {
+        let status = self.status_code();
+        if status.is_server_error() {
+            return ProblemDetails::about_blank(status);
+        }
+
+        ProblemDetails::new(self.code(), self.problem_title(), status).with_detail(self.message())
     }
 }
 

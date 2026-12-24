@@ -8,6 +8,13 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+axum.workspace = true
+bitkit-result = { workspace = true, features = ["http"] }
+
+[dev-dependencies]
+bitkit-validation = { workspace = true, features = ["http"] }
+serde_json.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true
