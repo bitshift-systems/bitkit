@@ -8,6 +8,7 @@ struct Args {
     code: Option<LitStr>,
     message: Option<LitStr>,
     status_code: Option<Ident>,
+    title: Option<LitStr>,
     result_crate: Option<Path>,
 }
 
@@ -17,6 +18,8 @@ impl Args {
             self.code = Some(meta.value()?.parse()?);
         } else if meta.path.is_ident("message") {
             self.message = Some(meta.value()?.parse()?);
+        } else if meta.path.is_ident("title") {
+            self.title = Some(meta.value()?.parse()?);
         } else if meta.path.is_ident("status_code") {
             self.status_code = Some(meta.value()?.parse()?);
         } else if meta.path.is_ident("result_crate") {
@@ -42,6 +45,7 @@ struct Arm {
     fmt: LitStr,
     code: String,
     status_code: Option<Ident>,
+    title: Option<LitStr>,
     /// Set by `#[from]` on the arm's only field.
     from: Option<FromImpl>,
 }
@@ -81,6 +85,7 @@ fn expand(mut args: Args, mut input: DeriveInput) -> syn::Result<TokenStream2> {
         .iter()
         .map(|Arm { path, code, .. }| quote!(#path { .. } => #code));
     let status = status_fn(&result_crate, &arms)?;
+    let title = title_fn(&result_crate, &arms)?;
     let from = arms
         .iter()
         .filter_map(|a| a.from.as_ref())
@@ -118,6 +123,7 @@ fn expand(mut args: Args, mut input: DeriveInput) -> syn::Result<TokenStream2> {
             }
 
             #status
+            #title
         }
 
         #(#from)*
@@ -145,6 +151,7 @@ fn arms(args: Args, input: &mut DeriveInput) -> syn::Result<Vec<Arm>> {
                     .map(|c| c.value())
                     .unwrap_or_else(|| default_code(ident)),
                 status_code: args.status_code,
+                title: args.title,
             }])
         }
         Data::Enum(data) => {
@@ -202,6 +209,7 @@ fn arms(args: Args, input: &mut DeriveInput) -> syn::Result<Vec<Arm>> {
                         }),
                         // the enum-level `status_code` is the default for every variant
                         status_code: va.status_code.or_else(|| args.status_code.clone()),
+                        title: va.title.or_else(|| args.title.clone()),
                     })
                 })
                 .collect()
@@ -317,6 +325,41 @@ fn status_fn(_krate: &TokenStream2, arms: &[Arm]) -> syn::Result<TokenStream2> {
         Some(s) => Err(syn::Error::new_spanned(
             s,
             "`status_code` needs bitkit-result's `http` feature",
+        )),
+    }
+}
+
+/// Optional stable titles override the status-code reason phrase.
+#[cfg(feature = "http")]
+fn title_fn(krate: &TokenStream2, arms: &[Arm]) -> syn::Result<TokenStream2> {
+    if arms.iter().all(|arm| arm.title.is_none()) {
+        return Ok(quote!());
+    }
+
+    let arms = arms.iter().map(|arm| {
+        let path = &arm.path;
+        if let Some(title) = &arm.title {
+            quote!(#path { .. } => #title)
+        } else {
+            quote!(#path { .. } => #krate::Error::status_code(self).canonical_reason().unwrap_or("HTTP error"))
+        }
+    });
+    Ok(quote! {
+        fn problem_title(&self) -> &'static str {
+            match self {
+                #(#arms,)*
+            }
+        }
+    })
+}
+
+#[cfg(not(feature = "http"))]
+fn title_fn(_krate: &TokenStream2, arms: &[Arm]) -> syn::Result<TokenStream2> {
+    match arms.iter().find_map(|arm| arm.title.as_ref()) {
+        None => Ok(quote!()),
+        Some(title) => Err(syn::Error::new_spanned(
+            title,
+            "`title` needs bitkit-result's `http` feature",
         )),
     }
 }

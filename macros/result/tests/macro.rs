@@ -132,3 +132,27 @@ fn test_from_enum_with_question_mark() {
     assert_eq!(read().unwrap_err().message(), "couldn't read config: nope");
     assert_eq!(ConfigError::Missing("db".into()).code(), "CONFIG_MISSING");
 }
+
+#[error(status_code = BAD_REQUEST, title = "Invalid user")]
+enum UserInputError {
+    #[error(message = "name {0} is invalid")]
+    Name(String),
+    #[error(message = "email {0} is invalid", title = "Invalid email")]
+    Email(String),
+}
+
+#[test]
+fn generated_problem_details_and_title() {
+    let name = UserInputError::Name("a".into()).problem();
+    assert_eq!(
+        name.type_uri,
+        "https://bitshift.systems/problems/user-input-name"
+    );
+    assert_eq!(name.title, "Invalid user");
+    assert_eq!(name.detail.as_deref(), Some("name a is invalid"));
+    assert_eq!(
+        UserInputError::Email("a".into()).problem().title,
+        "Invalid email"
+    );
+    assert_eq!(UserError::NotFound { id: 1 }.problem().title, "Not Found");
+}

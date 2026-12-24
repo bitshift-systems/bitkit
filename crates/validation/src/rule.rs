@@ -1,57 +1,36 @@
-use std::{borrow::Cow, ops::Not};
+//! Small, pure checks for user input.
 
-use crate::rule_error::RuleError;
-
-pub struct Field {
-    pub name: &'static str,
-    pub label: Cow<'static, str>,
+/// Whether the string contains at least one non-whitespace character.
+pub fn required(value: &str) -> bool {
+    !value.trim().is_empty()
 }
 
-pub trait Rule<T: ?Sized> {
-    fn check(&self, value: &T, field: &Field)
-    -> impl Future<Output = Result<(), RuleError>> + Send;
+/// Whether the string has at least the given number of Unicode scalar values.
+pub fn min_length(value: &str, minimum: usize) -> bool {
+    value.chars().count() >= minimum
 }
 
-pub struct RequiredRule;
-impl<S> Rule<S> for RequiredRule
-where
-    S: ToString + Send + Sync,
-{
-    async fn check(&self, value: &S, field: &Field) -> Result<(), RuleError> {
-        value
-            .to_string()
-            .trim()
-            .is_empty()
-            .not()
-            .ok_or_else(|| RuleError::invalid(format!("{} is required.", field.label)))
-    }
+/// Whether the string has at most the given number of Unicode scalar values.
+pub fn max_length(value: &str, maximum: usize) -> bool {
+    value.chars().count() <= maximum
 }
 
 #[cfg(test)]
 mod tests {
-    use std::assert_matches;
-
     use super::*;
 
-    #[tokio::test]
-    async fn test_required_rule() {
-        let valid = "valid string";
-        let invalid = "   ";
-        let also_invalid = "".to_string();
+    #[test]
+    fn required_strings() {
+        assert!(required("user"));
+        assert!(!required("  "));
+        assert!(!required(""));
+    }
 
-        let field = Field {
-            name: "username",
-            label: Cow::from("Username"),
-        };
-
-        assert_matches!(RequiredRule.check(&valid, &field).await, Ok(()));
-        assert_matches!(
-            RequiredRule.check(&invalid, &field).await,
-            Err(RuleError::Invalid(_))
-        );
-        assert_matches!(
-            RequiredRule.check(&also_invalid, &field).await,
-            Err(RuleError::Invalid(_))
-        );
+    #[test]
+    fn length_counts_characters_not_utf8_bytes() {
+        assert!(min_length("éé", 2));
+        assert!(!min_length("éé", 3));
+        assert!(max_length("éé", 2));
+        assert!(!max_length("éé", 1));
     }
 }
