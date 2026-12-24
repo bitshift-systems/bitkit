@@ -49,7 +49,7 @@ dependencies = [
 
 [[package]]
 name = "bitkit"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bitkit-http",
  "bitkit-result",
@@ -58,7 +58,7 @@ dependencies = [
 
 [[package]]
 name = "bitkit-http"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "axum",
  "bitkit-result",
@@ -69,7 +69,7 @@ dependencies = [
 
 [[package]]
 name = "bitkit-result"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bitkit-result-macros",
  "http",
@@ -79,7 +79,7 @@ dependencies = [
 
 [[package]]
 name = "bitkit-result-macros"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bitkit-result",
  "proc-macro-crate",
@@ -90,7 +90,7 @@ dependencies = [
 
 [[package]]
 name = "bitkit-validation"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bitkit-result",
  "serde",
